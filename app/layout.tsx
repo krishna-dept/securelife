@@ -1,8 +1,10 @@
+import { COMPONENT_DEFINITION, COMPONENT_FILTER, COMPONENT_MODEL } from './constant';
 import './globals.css';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 
-const inter = Inter({ subsets: ['latin'] });
+// import { Inter } from 'next/font/google';
+
+// const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
     title: 'Create Next App',
@@ -23,8 +25,13 @@ export default function RootLayout({
                 <meta name="urn:adobe:aue:system:aemconnection" content="aem:https://localhost:8443" />
                 {/* AEM Universal Editor :: Configuration for Service */}
                 <meta name="urn:adobe:aue:config:service" content="https://localhost:8001" />
+
+                <script type="application/vnd.adobe.aue.component+json" src={COMPONENT_DEFINITION}></script>
+                <script type="application/vnd.adobe.aue.filter+json" src={COMPONENT_FILTER}></script>
+                <script type="application/vnd.adobe.aue.model+json" src={COMPONENT_MODEL}></script>
             </head>
-            <body className={inter.className}>{children}</body>
+            {/* <body className={inter.className}>{children}</body> */}
+            <body className="as">{children}</body>
         </html>
     );
 }

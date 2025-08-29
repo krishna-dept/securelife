@@ -4,11 +4,14 @@ import InsurancePage from "./InsurancePage";
 export default async function HomePage() {
     const insuranceLandingPageList = await getSecurePage();
 
+    if(insuranceLandingPageList.notFound) {
+        return <div>Not Found</div>;
+    }
 
     return <InsurancePage securePage={insuranceLandingPageList} />;
 }
 
-async function getSecurePage() {
+export async function getSecurePage() {
     try {
         const res = await aemHeadlessClient.getSecurePage();
         const insuranceLandingPageList = res?.data?.insuranceLandingPageList;

@@ -10,10 +10,13 @@ export interface SecurePage {
 
 interface InsuranceProduct {
     _path: string;
+    _id: string;
+    _variation: string;
     title: string;
-    productIcon: { _path: string };
+    productIcon: ProductIcon | null;
     description: Description;
-    productfeatures: null | any; // You can replace `any` with a more specific type if needed
+    productfeatures: null;
+    features: string[];
 }
 
 interface Products {
@@ -22,7 +25,12 @@ interface Products {
     insuranceProducts: InsuranceProduct[];
 }
 
+interface ProductIcon {
+    _path: string;
+}
+
 interface Description {
     html?: string;
-    plainText?: string;
+    plaintext?: string;
 }
+

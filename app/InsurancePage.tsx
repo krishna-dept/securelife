@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Menu, X, Shield, Car, Home, Heart, Users, Phone, Mail, MapPin, ChevronRight } from 'lucide-react';
 import aemHeadlessClient from "../lib/aem-headless-client";
 import Image from "next/image";
-import { URN, AEM_HOST, CF_PREFIX } from "../config";
+import { URN, AEM_HOST, CF_SUFFIX } from "../config";
 import type { SecurePage } from "./pageProps.d.ts";
+import { json } from 'node:stream/consumers';
 
 type InsuranceProductType = {
     aueResource: string; // Assuming the resource path is a string
@@ -24,11 +25,13 @@ export default function InsurancePage({ securePage }: { securePage: SecurePage }
 
     const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
+    console.log('securePage', securePage);
+
     const insuranceProducts: InsuranceProductType[] = securePage.products?.insuranceProducts.map((product) => ({
-        aueResource: (URN + product._path + CF_PREFIX),
+        aueResource: (URN + product._path + CF_SUFFIX),
         icon: <img src={AEM_HOST + product.productIcon?._path} alt={product.title} width={120} height={120} />,
         title: product.title,
-        description: product.description.html,
+        description: product.description.plaintext,
         features: ["Collision Coverage", "Comprehensive Coverage", "Liability Protection", "Roadside Assistance"]
     }));
 
@@ -82,8 +85,10 @@ export default function InsurancePage({ securePage }: { securePage: SecurePage }
         }
     ];
 
+    // return <div>{JSON.stringify(securePage)}</div>;
+
     return (
-        <div className="min-h-screen bg-gray-50" data-aue-resource={URN + securePage._path + CF_PREFIX} data-aue-label="Secure Page" data-aue-type="container">
+        <div className="min-h-screen bg-gray-50" data-aue-resource={URN + securePage._path + CF_SUFFIX} data-aue-type="reference" data-aue-label="Secure Page">
             <div>{JSON.stringify(securePage)}</div>
             {/* Header */}
             <header className="bg-white shadow-sm sticky top-0 z-50">
@@ -143,6 +148,7 @@ export default function InsurancePage({ securePage }: { securePage: SecurePage }
             </header>
 
             {/* Hero Banner */}
+            
             <section className="relative bg-gradient-to-r from-blue-900 to-blue-700 text-white py-20">
                 <div className="absolute inset-0 bg-black opacity-50"></div>
                 <div
@@ -156,8 +162,9 @@ export default function InsurancePage({ securePage }: { securePage: SecurePage }
                         <h1 data-aue-prop="title" data-aue-label={securePage.title} data-aue-type="text" className="text-4xl md:text-6xl font-bold mb-6 leading-tight">
                             {securePage.title || 'Protect What Matters Most'}
                         </h1>
-                        <p data-aue-prop="description" data-aue-type="richtext" data-aue-label="Page Description" className="text-xl md:text-2xl mb-8 max-w-3xl mx-auto leading-relaxed">
-                            {securePage.description?.plainText || 'Comprehensive insurance coverage with personalized service. Get peace of mind knowing your family, home, and future are protected.'}
+
+                        <p data-aue-prop="description" data-aue data-aue-label="Page Description" className="text-xl md:text-2xl mb-8 max-w-3xl mx-auto leading-relaxed">
+                            {securePage.description.plaintext}
                         </p>
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">
                             <Button size="lg" className="bg-white text-blue-600 hover:bg-gray-100 text-lg px-8 py-4">
@@ -184,9 +191,10 @@ export default function InsurancePage({ securePage }: { securePage: SecurePage }
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8" data-aue-type="container">
-                        {insuranceProducts.map((product, index) => (
+                    <div data-aue-type="container" data-aue-prop="products" data-aue-label="Insurance Products" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        {insuranceProducts.map((product, index) => (    
                             <Card data-aue-resource={product.aueResource} data-aue-type="component" data-aue-label={product.title} data-aue-title={product.title} key={index} className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border-0 shadow-md">
+                                {product.aueResource}
                                 <CardHeader className="text-center pb-4">
                                     <div className="mx-auto mb-4 p-3 bg-blue-50 rounded-full group-hover:bg-blue-100 transition-colors duration-300">
                                         {product.icon}
@@ -214,10 +222,10 @@ export default function InsurancePage({ securePage }: { securePage: SecurePage }
                         ))}
                     </div>
                 </div>
-            </section>
+            </section >
 
             {/* FAQ Accordion Section */}
-            <section className="py-16 bg-gray-50">
+            < section className="py-16 bg-gray-50" >
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-12">
                         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
@@ -245,10 +253,10 @@ export default function InsurancePage({ securePage }: { securePage: SecurePage }
                         ))}
                     </Accordion>
                 </div>
-            </section>
+            </section >
 
             {/* Footer */}
-            <footer className="bg-gray-900 text-white py-12">
+            < footer className="bg-gray-900 text-white py-12" >
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                         <div className="col-span-1 md:col-span-2">
@@ -307,25 +315,8 @@ export default function InsurancePage({ securePage }: { securePage: SecurePage }
                         </div>
                     </div>
                 </div>
-            </footer>
-        </div>
+            </footer >
+        </div >
     );
-}
-
-
-export async function getSecurePage() {
-    try {
-        const res = await aemHeadlessClient.getSecurePage();
-        console.log(res);
-
-        // if (!adventures.length) {
-        //     return { notFound: true };
-        // }
-        //
-        return res;
-    } catch (error) {
-        console.error("Error fetching AEM data:", error);
-        return { notFound: true };
-    }
 }
 
