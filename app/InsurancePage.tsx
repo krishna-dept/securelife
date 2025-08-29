@@ -148,7 +148,7 @@ export default function InsurancePage({ securePage }: { securePage: SecurePage }
             </header>
 
             {/* Hero Banner */}
-            
+
             <section className="relative bg-gradient-to-r from-blue-900 to-blue-700 text-white py-20">
                 <div className="absolute inset-0 bg-black opacity-50"></div>
                 <div
@@ -192,7 +192,7 @@ export default function InsurancePage({ securePage }: { securePage: SecurePage }
                     </div>
 
                     <div data-aue-type="container" data-aue-prop="products" data-aue-label="Insurance Products" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                        {insuranceProducts.map((product, index) => (    
+                        {insuranceProducts.map((product, index) => (
                             <Card data-aue-resource={product.aueResource} data-aue-type="component" data-aue-label={product.title} data-aue-title={product.title} key={index} className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border-0 shadow-md">
                                 {product.aueResource}
                                 <CardHeader className="text-center pb-4">

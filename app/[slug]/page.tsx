@@ -8,41 +8,47 @@ import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 
+interface SlugObj {
+    slugUrl: string;
+    slug: string;
+}
+
 interface SlugPageProps {
     params: { slug: string };
 }
 
-// Fetch data at build time
-export async function generateStaticParams() {
-    const res = await getSecurePage();
+function generaeSlugObj() {
+    let slugObj: SlugObj[] | null = null;
+    return async () => {
+        if (slugObj === null) {
+            const res = await getSecurePage();
+            slugObj = res.products.insuranceProducts.map((product: InsuranceProduct) => ({
+                slugUrl: toKebabCase(product.title),
+                slug: product.title
+            }));
 
-    // Add proper null/undefined check for `res.notFound`
-    if ('notFound' in res) {
-        return [];
+            return slugObj;
+        }
+
+        return slugObj;
     }
+}
 
-    const insuranceProducts:InsuranceProduct[] = res.products.insuranceProducts;
-
-    const posts: { slug: string }[] = insuranceProducts.map((product) => ({
-        slug: toKebabCase(product.title)
-    }));
-
-    posts.push({ slug: 'Health Insurance' });
-
-    console.log(posts);
-
-    // Tell Next.js which slugs to generate
-    return posts.map((post) => ({
-        slug: post.slug,
-    }));
+export async function generateStaticParams() {
+    const slugObj = await generaeSlugObj()();
+    if (slugObj && slugObj.length > 0) {
+        return slugObj.map((post) => ({
+            slug: post.slugUrl,
+        }));
+    }
 }
 
 export default async function SlugPage({ params }: SlugPageProps) {
     const { slug } = params;
 
-    // const slugTitle = slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+    const slugFromSlugUrl = await getSlugFromSlugUrl(slug);
 
-    const insuranceProduct: InsuranceProduct = await aemHeadlessClient.getInsuranceProduct('Health Insurance');
+    const insuranceProduct: InsuranceProduct = await aemHeadlessClient.getInsuranceProduct(slugFromSlugUrl);
 
     const { _path, title, description, productIcon, features } = insuranceProduct;
 
@@ -76,3 +82,9 @@ export default async function SlugPage({ params }: SlugPageProps) {
     );
 }
 
+async function getSlugFromSlugUrl(slugUrl: string) {
+    const slugObj = await generaeSlugObj()();
+    if (slugObj && slugObj.length > 0) {
+        return slugObj.find((slug) => slug.slugUrl === slugUrl)?.slug;
+    }
+}
