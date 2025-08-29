@@ -11,8 +11,8 @@ import { URN, AEM_HOST, CF_PREFIX } from "../config";
 import type { SecurePage } from "./pageProps.d.ts";
 
 type InsuranceProductType = {
-    aueResource: string; // Assuming the resource path is a string
-    icon: JSX.Element;   // React component (Image)
+    aueResource: string;
+    icon: JSX.Element;
     title: string;
     description: string | undefined;
     features: string[];
@@ -24,40 +24,15 @@ export default function InsurancePage({ securePage }: { securePage: SecurePage }
 
     const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
-    const insuranceProducts: InsuranceProductType[] = securePage.products?.insuranceProducts.map((product) => ({
+    // FIX: Added '|| []' to prevent a crash if 'insuranceProducts' is undefined.
+    const insuranceProducts: InsuranceProductType[] = (securePage.products?.insuranceProducts || []).map((product) => ({
         aueResource: (URN + product._path + CF_PREFIX),
         icon: <img src={AEM_HOST + product.productIcon?._path} alt={product.title} width={120} height={120} />,
         title: product.title,
-        description: product.description.html,
+        // FIX: Added optional chaining '?.' to prevent a crash if 'description' is undefined.
+        description: product.description?.html,
         features: ["Collision Coverage", "Comprehensive Coverage", "Liability Protection", "Roadside Assistance"]
     }));
-
-    // const insuranceProducts = [
-    //     {
-    //         icon: <Car className="h-12 w-12 text-blue-600" />,
-    //         title: "Auto Insurance",
-    //         description: "Comprehensive coverage for your vehicle with competitive rates and 24/7 roadside assistance.",
-    //         features: ["Collision Coverage", "Comprehensive Coverage", "Liability Protection", "Roadside Assistance"]
-    //     },
-    //     {
-    //         icon: <Home className="h-12 w-12 text-blue-600" />,
-    //         title: "Home Insurance",
-    //         description: "Protect your home and belongings with our comprehensive homeowners insurance policies.",
-    //         features: ["Property Coverage", "Personal Belongings", "Liability Protection", "Additional Living Expenses"]
-    //     },
-    //     {
-    //         icon: <Heart className="h-12 w-12 text-blue-600" />,
-    //         title: "Health Insurance",
-    //         description: "Quality healthcare coverage for you and your family with extensive provider networks.",
-    //         features: ["Preventive Care", "Prescription Coverage", "Specialist Access", "Emergency Services"]
-    //     },
-    //     {
-    //         icon: <Users className="h-12 w-12 text-blue-600" />,
-    //         title: "Life Insurance",
-    //         description: "Secure your family's financial future with our flexible life insurance options.",
-    //         features: ["Term Life", "Whole Life", "Financial Security", "Beneficiary Protection"]
-    //     }
-    // ];
 
     const faqItems = [
         {
@@ -194,7 +169,6 @@ export default function InsurancePage({ securePage }: { securePage: SecurePage }
                                     <CardTitle className="text-xl font-bold text-gray-900">{product.title}</CardTitle>
                                 </CardHeader>
                                 <CardContent>
-                                    {/* <CardDescription className="text-gray-600 mb-4 leading-relaxed" dangerouslySetInnerHTML={{ __html: product.description }} /> */}
                                     <CardDescription className="text-gray-600 mb-4 leading-relaxed" >
                                         {product.description}
                                     </CardDescription>
@@ -328,4 +302,3 @@ export async function getSecurePage() {
         return { notFound: true };
     }
 }
-
